@@ -38,18 +38,37 @@ class PolygonsController extends Controller
         [    
             'geometry_polygon' => 'required',
             'name' => 'required|string|max:255',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ],
         [
             'geometry_polygon.required' => 'Field geometry polygon harus diisi.',
             'name.required' => 'Field name harus diisi.',
             'name.string' => 'Field name harus berupa string.',
             'name.max' => 'Field name tidak boleh lebih dari 255 karakter.',
+            'image.image' => 'File harus berupa gambar.',
+            'image.mimes' => 'Gambar harus berformat jpeg, png, jpg, gif, atau svg.',
+            'image.max' => 'Ukuran gambar tidak boleh lebih dari 2MB.',
         ]);
+
+        //membuat folder untuk menyimpan gambar jika belum ada
+        if (!is_dir('storage/images')) {
+            mkdir('./storage/images', 0777);
+        }
+
+        //dapatkan file gambar dari form
+        if ($request->hasFile('image')) {
+            $image = $request->file('image');
+            $name_image = time() . "_polygon." . strtolower($image->getClientOriginalExtension());
+            $image->move('storage/images', $name_image);
+        } else {
+            $name_image = null;
+        }
 
         $data =[
             'geom' => $request->geometry_polygon,
             'name' => $request->name,
             'description' => $request->description,
+            'image' => $name_image,
         ];
         
         // Simpan data ke database
